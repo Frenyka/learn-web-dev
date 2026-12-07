@@ -1,26 +1,312 @@
+
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Выбор даты и времени</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <!--
-      ЗАДАНИЕ
-      ========
-      Сверстать страницу выбора даты и времени по своему макету.
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARBER HOUSE — Выбор даты и времени</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
-      Пока это только вёрстка. Никакого JavaScript — ни кликов,
-      ни переходов, ни выбора дня. Всё статично.
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="container header-inner">
 
-      Стили пишите в styles.css. Разметку — здесь.
-    -->
+            <a href="#" class="logo">
+                BARBER<span>HOUSE</span>
+            </a>
 
-    <div class="page">
-      <!-- Начните отсюда. Разметьте шапку, основную область
-           с календарём и слотами, подвал. -->
-    </div>
-  </body>
+            <nav class="navigation">
+                <a href="#">УСЛУГИ</a>
+                <a href="#">МАСТЕРА</a>
+                <a href="#">ОТЗЫВЫ</a>
+            </nav>
+
+            <a href="tel:+79991234567" class="phone">
+                +7 999 123-45-67
+            </a>
+
+        </div>
+    </header>
+
+
+    <main class="container">
+
+        <!-- Этапы записи -->
+        <section class="progress">
+
+            <div class="progress-step completed">
+                <span class="step-number">1</span>
+                <span>Мастер</span>
+            </div>
+
+            <div class="progress-line completed-line"></div>
+
+            <div class="progress-step completed">
+                <span class="step-number">2</span>
+                <span>Услуга</span>
+            </div>
+
+            <div class="progress-line completed-line"></div>
+
+            <div class="progress-step active">
+                <span class="step-number">3</span>
+                <span>Дата и время</span>
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step">
+                <span class="step-number">4</span>
+                <span>Контакты</span>
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step">
+                <span class="step-number">5</span>
+                <span>Подтверждение</span>
+            </div>
+
+        </section>
+
+
+        <!-- Заголовок страницы -->
+        <section class="page-heading">
+
+            <p class="selection-info">
+                АРТЁМ ВОЛКОВ · МУЖСКАЯ СТРИЖКА
+            </p>
+
+            <h1>Дата и время</h1>
+
+            <p class="subtitle">
+                Выберите удобный день и свободный слот.
+            </p>
+
+        </section>
+
+
+        <!-- Выбор даты и времени -->
+        <section class="booking">
+
+            <!-- Календарь -->
+            <div class="calendar">
+
+                <div class="calendar-header">
+
+                    <h2>ИЮНЬ 2026</h2>
+
+                    <div class="calendar-arrows">
+                        <button type="button" aria-label="Предыдущий месяц">
+                            ‹
+                        </button>
+
+                        <button type="button" aria-label="Следующий месяц">
+                            ›
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <!-- Дни недели -->
+                <div class="calendar-grid weekdays">
+                    <span>ПН</span>
+                    <span>ВТ</span>
+                    <span>СР</span>
+                    <span>ЧТ</span>
+                    <span>ПТ</span>
+                    <span>СБ</span>
+                    <span>ВС</span>
+                </div>
+
+
+                <!-- Даты календаря -->
+                <div class="calendar-grid days">
+
+                    <span class="empty"></span>
+                    <span class="empty"></span>
+
+                    <input type="radio" name="date" id="day1" disabled>
+                    <label for="day1" class="day unavailable">1</label>
+
+                    <input type="radio" name="date" id="day2" disabled>
+                    <label for="day2" class="day unavailable">2</label>
+
+                    <input type="radio" name="date" id="day3" disabled>
+                    <label for="day3" class="day unavailable">3</label>
+
+                    <input type="radio" name="date" id="day4" disabled>
+                    <label for="day4" class="day unavailable">4</label>
+
+                    <input type="radio" name="date" id="day5" disabled>
+                    <label for="day5" class="day unavailable">5</label>
+
+
+                    <input type="radio" name="date" id="day6" disabled>
+                    <label for="day6" class="day unavailable">6</label>
+
+                    <input type="radio" name="date" id="day7" disabled>
+                    <label for="day7" class="day unavailable">7</label>
+
+                    <input type="radio" name="date" id="day8" disabled>
+                    <label for="day8" class="day unavailable">8</label>
+
+                    <input type="radio" name="date" id="day9" disabled>
+                    <label for="day9" class="day unavailable">9</label>
+
+                    <input type="radio" name="date" id="day10">
+                    <label for="day10" class="day">10</label>
+
+                    <input type="radio" name="date" id="day11">
+                    <label for="day11" class="day">11</label>
+
+                    <input type="radio" name="date" id="day12" checked>
+                    <label for="day12" class="day">12</label>
+
+
+                    <input type="radio" name="date" id="day13">
+                    <label for="day13" class="day">13</label>
+
+                    <input type="radio" name="date" id="day14">
+                    <label for="day14" class="day">14</label>
+
+                    <input type="radio" name="date" id="day15">
+                    <label for="day15" class="day">15</label>
+
+                    <input type="radio" name="date" id="day16">
+                    <label for="day16" class="day">16</label>
+
+                    <input type="radio" name="date" id="day17">
+                    <label for="day17" class="day">17</label>
+
+                    <input type="radio" name="date" id="day18">
+                    <label for="day18" class="day">18</label>
+
+                    <input type="radio" name="date" id="day19">
+                    <label for="day19" class="day">19</label>
+
+
+                    <input type="radio" name="date" id="day20">
+                    <label for="day20" class="day">20</label>
+
+                    <input type="radio" name="date" id="day21">
+                    <label for="day21" class="day">21</label>
+
+                    <input type="radio" name="date" id="day22">
+                    <label for="day22" class="day">22</label>
+
+                    <input type="radio" name="date" id="day23">
+                    <label for="day23" class="day">23</label>
+
+                    <input type="radio" name="date" id="day24">
+                    <label for="day24" class="day">24</label>
+
+                    <input type="radio" name="date" id="day25">
+                    <label for="day25" class="day">25</label>
+
+                    <input type="radio" name="date" id="day26">
+                    <label for="day26" class="day">26</label>
+
+
+                    <input type="radio" name="date" id="day27">
+                    <label for="day27" class="day">27</label>
+
+                    <input type="radio" name="date" id="day28">
+                    <label for="day28" class="day">28</label>
+
+                    <input type="radio" name="date" id="day29">
+                    <label for="day29" class="day">29</label>
+
+                    <input type="radio" name="date" id="day30">
+                    <label for="day30" class="day">30</label>
+
+                </div>
+
+            </div>
+
+
+            <!-- Выбор времени -->
+            <div class="time-selection">
+
+                <h2>ПЯТНИЦА, 12 ИЮНЯ</h2>
+
+                <p class="time-subtitle">
+                    Свободное время
+                </p>
+
+
+                <div class="time-grid">
+
+                    <input type="radio" name="time" id="time1000">
+                    <label for="time1000" class="time-slot">10:00</label>
+
+                    <input type="radio" name="time" id="time1045">
+                    <label for="time1045" class="time-slot">10:45</label>
+
+                    <input type="radio" name="time" id="time1130">
+                    <label for="time1130" class="time-slot">11:30</label>
+
+
+                    <input type="radio" name="time" id="time1215">
+                    <label for="time1215" class="time-slot">12:15</label>
+
+                    <input type="radio" name="time" id="time1300">
+                    <label for="time1300" class="time-slot">13:00</label>
+
+                    <input type="radio" name="time" id="time1430" checked>
+                    <label for="time1430" class="time-slot">14:30</label>
+
+
+                    <input type="radio" name="time" id="time1515">
+                    <label for="time1515" class="time-slot">15:15</label>
+
+                    <input type="radio" name="time" id="time1600">
+                    <label for="time1600" class="time-slot">16:00</label>
+
+                    <input type="radio" name="time" id="time1730">
+                    <label for="time1730" class="time-slot">17:30</label>
+
+
+                    <input type="radio" name="time" id="time1815">
+                    <label for="time1815" class="time-slot">18:15</label>
+
+                    <input type="radio" name="time" id="time1900">
+                    <label for="time1900" class="time-slot">19:00</label>
+
+                    <input type="radio" name="time" id="time2000">
+                    <label for="time2000" class="time-slot">20:00</label>
+
+                </div>
+
+
+                <div class="next-button">
+                    <button type="button">ДАЛЕЕ</button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <span>
+                BARBER HOUSE · МУЖСКОЙ СТИЛЬ И ХАРАКТЕР
+            </span>
+
+            <span>
+                МОСКВА · 2026
+            </span>
+
+        </div>
+    </footer>
+
+</body>
 </html>
