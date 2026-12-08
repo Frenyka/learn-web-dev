@@ -1,10 +1,13 @@
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import apiMiddleware from "./server/server.js";
+import apiPlugin from "./server/server.js";
 
 export default defineConfig({
-  plugins: [react(), apiMiddleware()],
+  plugins: [react(), apiPlugin()],
   server: {
+    host: "127.0.0.1",
     port: 3000,
+    strictPort: true,
   },
 });
