@@ -1,14 +1,218 @@
+
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Выбор даты и времени</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="page">
-      <!-- Перенесите вашу верстку. Удалите статичные данные. Подключите скрипт -->
-    </div>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARBER HOUSE — Выбор даты и времени</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-container">
+
+            <a href="#" class="logo">
+                <span class="logo-main">BARBER</span>
+                <span class="logo-sub">HOUSE</span>
+            </a>
+
+            <nav class="navigation">
+                <a href="#">Главная</a>
+                <a href="#">Услуги</a>
+                <a href="#">Мастера</a>
+                <a href="#">Контакты</a>
+            </nav>
+
+            <div class="header-phone">
+                +7 (999) 123-45-67
+            </div>
+
+        </div>
+    </header>
+
+    <main class="main">
+
+        <section class="booking-section">
+
+            <div class="booking-header">
+                <div class="booking-step">ШАГ 03 / 04</div>
+                <h1>ВЫБЕРИТЕ ДАТУ И ВРЕМЯ</h1>
+                <p>Осталось совсем немного до идеальной стрижки</p>
+            </div>
+
+            <div class="booking-progress">
+                <div class="progress-item completed">
+                    <span class="progress-number">01</span>
+                    <span>Услуга</span>
+                </div>
+
+                <div class="progress-line completed-line"></div>
+
+                <div class="progress-item completed">
+                    <span class="progress-number">02</span>
+                    <span>Мастер</span>
+                </div>
+
+                <div class="progress-line completed-line"></div>
+
+                <div class="progress-item active">
+                    <span class="progress-number">03</span>
+                    <span>Дата и время</span>
+                </div>
+
+                <div class="progress-line"></div>
+
+                <div class="progress-item">
+                    <span class="progress-number">04</span>
+                    <span>Подтверждение</span>
+                </div>
+            </div>
+
+            <div class="booking-content">
+
+                <!-- КАЛЕНДАРЬ -->
+                <section class="calendar-card">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-number">01</span>
+                            <h2>ВЫБЕРИТЕ ДЕНЬ</h2>
+                        </div>
+                    </div>
+
+                    <div class="calendar-navigation">
+
+                        <button
+                            class="month-arrow"
+                            id="prevMonth"
+                            type="button"
+                            aria-label="Предыдущий месяц">
+                            &#8249;
+                        </button>
+
+                        <h3 id="calendarTitle">ДЕКАБРЬ 2026</h3>
+
+                        <button
+                            class="month-arrow"
+                            id="nextMonth"
+                            type="button"
+                            aria-label="Следующий месяц">
+                            &#8250;
+                        </button>
+
+                    </div>
+
+                    <div class="weekdays">
+                        <span>ПН</span>
+                        <span>ВТ</span>
+                        <span>СР</span>
+                        <span>ЧТ</span>
+                        <span>ПТ</span>
+                        <span>СБ</span>
+                        <span>ВС</span>
+                    </div>
+
+                    <div class="calendar-grid days" id="calendarDays">
+                        <!-- Даты создаются через JavaScript -->
+                    </div>
+
+                    <div class="calendar-legend">
+                        <div class="legend-item">
+                            <span class="legend-circle available-circle"></span>
+                            <span>Свободно</span>
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-circle selected-circle"></span>
+                            <span>Выбрано</span>
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-circle unavailable-circle"></span>
+                            <span>Недоступно</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- ВЫБОР ВРЕМЕНИ -->
+                <section class="time-card">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-number">02</span>
+                            <h2>ВЫБЕРИТЕ ВРЕМЯ</h2>
+                        </div>
+                    </div>
+
+                    <div class="selected-date-heading">
+                        <span class="selected-date-label">ВЫБРАННАЯ ДАТА</span>
+                        <h3 id="selectedDateTitle">ВЫБЕРИТЕ ДЕНЬ</h3>
+                    </div>
+
+                    <div class="time-grid" id="timeSlots">
+                        <!-- Временные слоты создаются через JavaScript -->
+                    </div>
+
+                    <div class="time-note">
+                        <span class="note-icon">i</span>
+                        <span>Выберите удобное для вас время записи</span>
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- ИТОГОВАЯ ПАНЕЛЬ -->
+            <section class="booking-summary">
+
+                <div class="summary-info">
+
+                    <div class="summary-item">
+                        <span class="summary-label">ДАТА ЗАПИСИ</span>
+                        <span class="summary-value" id="summaryDate">
+                            Не выбрана
+                        </span>
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">ВРЕМЯ</span>
+                        <span class="summary-value" id="summaryTime">
+                            Не выбрано
+                        </span>
+                    </div>
+
+                </div>
+
+                <button
+                    class="next-button"
+                    id="nextStep"
+                    type="button"
+                    disabled>
+                    Далее
+                    <span class="button-arrow">&#8594;</span>
+                </button>
+
+            </section>
+
+            <div class="booking-back">
+                <a href="#">&#8592; Вернуться к выбору мастера</a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <span>© 2026 BARBER HOUSE</span>
+            <span>МУЖСКОЙ СТИЛЬ. БЕЗ КОМПРОМИССОВ.</span>
+        </div>
+    </footer>
+
+</body>
 </html>
