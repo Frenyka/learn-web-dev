@@ -1,33 +1,46 @@
+// ==========================================
+// ОБЩАЯ ФУНКЦИЯ ДЛЯ ЗАПРОСОВ К СЕРВЕРУ
+// ==========================================
 
-// Общая функция для выполнения запросов к серверу.
 async function request(url) {
   const response = await fetch(url);
 
-  if (!response.ok) {
-    let message = `HTTP error ${response.status}`;
+  let data;
 
-    try {
-      const data = await response.json();
-
-      if (data && data.error) {
-        message = data.error;
-      }
-    } catch {
-      // Если сервер вернул не JSON, оставляем исходное сообщение.
+  try {
+    data = await response.json();
+  } catch {
+    if (response.ok) {
+      throw new Error("Сервер вернул некорректный ответ.");
     }
+
+    throw new Error(`Ошибка сервера: HTTP ${response.status}`);
+  }
+
+  if (!response.ok) {
+    const message =
+      data?.error ||
+      data?.message ||
+      `Ошибка сервера: HTTP ${response.status}`;
 
     throw new Error(message);
   }
 
-  return response.json();
+  return data;
 }
 
-// Получение сегодняшней даты.
+// ==========================================
+// ПОЛУЧЕНИЕ СЕГОДНЯШНЕЙ ДАТЫ
+// ==========================================
+
 export async function fetchToday() {
   return request("/api/booking/today");
 }
 
-// Получение слотов на выбранную дату.
+// ==========================================
+// ПОЛУЧЕНИЕ ВРЕМЕННЫХ СЛОТОВ
+// ==========================================
+
 export async function fetchSlots(date) {
   const params = new URLSearchParams({
     day: date.day,

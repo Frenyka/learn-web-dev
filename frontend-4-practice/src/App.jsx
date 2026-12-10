@@ -1,24 +1,9 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchToday, fetchSlots } from "./api";
 
 // ==========================================
 // 1. ДАННЫЕ
 // ==========================================
-
-const defaultSlots = [
-  { time: "10:00", available: true },
-  { time: "10:45", available: true },
-  { time: "11:30", available: false },
-  { time: "12:15", available: true },
-  { time: "13:00", available: true },
-  { time: "14:30", available: true },
-  { time: "15:15", available: false },
-  { time: "16:00", available: true },
-  { time: "17:30", available: true },
-  { time: "18:15", available: true },
-  { time: "19:00", available: false },
-  { time: "20:00", available: true },
-];
 
 const monthNames = [
   "ЯНВАРЬ",
@@ -37,7 +22,6 @@ const monthNames = [
 
 const weekdays = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
 
-
 // ==========================================
 // 2. ФУНКЦИИ РАБОТЫ С ДАТАМИ
 // ==========================================
@@ -51,11 +35,18 @@ function normalizeDate(date) {
 }
 
 function getDateKey(date) {
+  if (!date) return "";
+
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
 function isPastDate(date, today) {
-  return normalizeDate(date).getTime() < normalizeDate(today).getTime();
+  if (!date || !today) return false;
+
+  return (
+    normalizeDate(date).getTime() <
+    normalizeDate(today).getTime()
+  );
 }
 
 function formatDate(date) {
@@ -81,37 +72,29 @@ function formatDateTitle(date) {
     .toUpperCase();
 }
 
-
 // ==========================================
 // 3. ПОСТРОЕНИЕ КАЛЕНДАРЯ
 // ==========================================
 
 function buildCalendarGrid(year, month) {
   const firstDay = new Date(year, month, 1);
-
-  // Понедельник — первый день недели
   const startOffset = (firstDay.getDay() + 6) % 7;
-
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const cells = [];
 
-  // Пустые ячейки перед первым числом
   for (let i = 0; i < startOffset; i++) {
     cells.push(null);
   }
 
-  // Добавляем дни месяца
   for (let day = 1; day <= daysInMonth; day++) {
     cells.push(new Date(year, month, day));
   }
 
-  // Дополняем последнюю неделю
   while (cells.length % 7 !== 0) {
     cells.push(null);
   }
 
-  // Разбиваем дни на недели
   const weeks = [];
 
   for (let i = 0; i < cells.length; i += 7) {
@@ -121,83 +104,178 @@ function buildCalendarGrid(year, month) {
   return weeks;
 }
 
-
 // ==========================================
-// 4. ПОЛУЧЕНИЕ ВРЕМЕННЫХ СЛОТОВ
-// ==========================================
-
-function getSlotsForDate(date) {
-  if (!date) return [];
-
-  const slots = defaultSlots.map((slot) => ({ ...slot }));
-
-  // Для воскресенья и понедельника
-  // некоторые слоты недоступны
-  if (date.getDay() === 0 || date.getDay() === 1) {
-    slots.forEach((slot, index) => {
-      if (index % 3 === 2) {
-        slot.available = false;
-      }
-    });
-  }
-
-  return slots;
-}
-
-
-// ==========================================
-// 5. ГЛАВНЫЙ КОМПОНЕНТ
+// 4. ГЛАВНЫЙ КОМПОНЕНТ
 // ==========================================
 
 function App() {
-  // Сегодняшняя дата
-  const [today] = useState(() => normalizeDate(new Date()));
+  // Дата, полученная с сервера
+  const [today, setToday] = useState(null);
+
+  // Состояния загрузки сегодняшней даты
+  const [todayLoading, setTodayLoading] = useState(true);
+  const [todayError, setTodayError] = useState(null);
 
   // Текущий месяц календаря
-  const [currentMonth, setCurrentMonth] = useState(() => ({
-    year: today.getFullYear(),
-    month: today.getMonth(),
-  }));
+  const [currentMonth, setCurrentMonth] = useState(null);
 
   // Выбранная дата
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedDate, setSelectedDate] = useState(null);
 
   // Выбранное время
   const [selectedTime, setSelectedTime] = useState(null);
 
   // Слоты выбранной даты
-  const currentSlots = getSlotsForDate(selectedDate);
+  const [slots, setSlots] = useState([]);
 
-  // Строим календарь
-  const calendarWeeks = buildCalendarGrid(
-    currentMonth.year,
-    currentMonth.month
-  );
-
+  // Состояния загрузки слотов
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState(null);
 
   // ==========================================
-  // 6. ОБРАБОТЧИКИ СОБЫТИЙ
+  // 5. ЗАГРУЗКА СЕГОДНЯШНЕЙ ДАТЫ С СЕРВЕРА
+  // ==========================================
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadToday() {
+      try {
+        setTodayLoading(true);
+        setTodayError(null);
+
+        const data = await fetchToday();
+
+        if (!isActive) return;
+
+        // Сервер возвращает { day, month, year }.
+        // Месяц уже имеет нумерацию от 0 до 11.
+        const serverDate = new Date(
+          data.year,
+          data.month,
+          data.day
+        );
+
+        if (Number.isNaN(serverDate.getTime())) {
+          throw new Error("Сервер вернул некорректную дату.");
+        }
+
+        const normalizedServerDate = normalizeDate(serverDate);
+
+        setToday(normalizedServerDate);
+        setSelectedDate(normalizedServerDate);
+
+        setCurrentMonth({
+          year: normalizedServerDate.getFullYear(),
+          month: normalizedServerDate.getMonth(),
+        });
+      } catch (error) {
+        if (!isActive) return;
+
+        setTodayError(
+          error.message || "Не удалось загрузить сегодняшнюю дату."
+        );
+      } finally {
+        if (isActive) {
+          setTodayLoading(false);
+        }
+      }
+    }
+
+    loadToday();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  // ==========================================
+  // 6. ЗАГРУЗКА СЛОТОВ ПРИ ВЫБОРЕ ДАТЫ
+  // ==========================================
+
+  useEffect(() => {
+    if (!selectedDate) return;
+
+    let isActive = true;
+
+    async function loadSlots() {
+      try {
+        setSlotsLoading(true);
+        setSlotsError(null);
+        setSlots([]);
+        setSelectedTime(null);
+
+        const data = await fetchSlots({
+          day: selectedDate.getDate(),
+          month: selectedDate.getMonth(),
+          year: selectedDate.getFullYear(),
+        });
+
+        if (!isActive) return;
+
+        setSlots(data.slots || []);
+      } catch (error) {
+        if (!isActive) return;
+
+        setSlotsError(
+          error.message || "Не удалось загрузить свободное время."
+        );
+        setSlots([]);
+      } finally {
+        if (isActive) {
+          setSlotsLoading(false);
+        }
+      }
+    }
+
+    loadSlots();
+
+    // Если пользователь выбрал другую дату,
+    // результат предыдущего запроса игнорируется.
+    return () => {
+      isActive = false;
+    };
+  }, [selectedDate]);
+
+  // ==========================================
+  // 7. ПОСТРОЕНИЕ КАЛЕНДАРЯ
+  // ==========================================
+
+  const calendarWeeks = currentMonth
+    ? buildCalendarGrid(currentMonth.year, currentMonth.month)
+    : [];
+
+  // ==========================================
+  // 8. ОБРАБОТЧИКИ СОБЫТИЙ
   // ==========================================
 
   // Выбор даты
   function handleDateClick(date) {
-    if (!date || isPastDate(date, today)) return;
+    if (!date || !today || isPastDate(date, today)) {
+      return;
+    }
+
+    if (getDateKey(date) === getDateKey(selectedDate)) {
+      return;
+    }
 
     setSelectedDate(date);
-
-    // Сбрасываем выбранное время
     setSelectedTime(null);
   }
 
   // Выбор времени
   function handleTimeClick(slot) {
-    if (!slot.available) return;
+    if (!slot.available || slotsLoading) {
+      return;
+    }
 
     setSelectedTime(slot.time);
   }
 
   // Переключение месяца
   function changeMonth(direction) {
+    if (!currentMonth) return;
+
     setCurrentMonth((previous) => {
       const newDate = new Date(
         previous.year,
@@ -221,9 +299,8 @@ function App() {
     );
   }
 
-
   // ==========================================
-  // 7. JSX — ОТОБРАЖЕНИЕ СТРАНИЦЫ
+  // 9. ОТОБРАЖЕНИЕ СТРАНИЦЫ
   // ==========================================
 
   return (
@@ -231,7 +308,6 @@ function App() {
       {/* ШАПКА САЙТА */}
       <header className="header">
         <div className="header-container">
-
           <a href="#" className="logo">
             <span className="logo-main">BARBER</span>
             <span className="logo-sub">HOUSE</span>
@@ -247,14 +323,11 @@ function App() {
           <div className="header-phone">
             +7 (999) 123-45-67
           </div>
-
         </div>
       </header>
 
-
       <main className="main">
         <section className="booking-section">
-
           {/* ЗАГОЛОВОК */}
           <div className="booking-header">
             <div className="booking-step">ШАГ 03 / 04</div>
@@ -266,10 +339,8 @@ function App() {
             </p>
           </div>
 
-
           {/* ЭТАПЫ ЗАПИСИ */}
           <div className="booking-progress">
-
             <div className="progress-item completed">
               <span className="progress-number">01</span>
               <span>Услуга</span>
@@ -295,16 +366,12 @@ function App() {
               <span className="progress-number">04</span>
               <span>Подтверждение</span>
             </div>
-
           </div>
-
 
           {/* КАЛЕНДАРЬ И ВЫБОР ВРЕМЕНИ */}
           <div className="booking-content">
-
             {/* КАЛЕНДАРЬ */}
             <section className="calendar-card">
-
               <div className="section-heading">
                 <div>
                   <span className="section-number">01</span>
@@ -312,34 +379,36 @@ function App() {
                 </div>
               </div>
 
-
               {/* ПЕРЕКЛЮЧЕНИЕ МЕСЯЦЕВ */}
               <div className="calendar-navigation">
-
                 <button
                   className="month-arrow"
                   type="button"
                   onClick={() => changeMonth(-1)}
+                  disabled={!currentMonth || todayLoading}
                   aria-label="Предыдущий месяц"
                 >
                   &#8249;
                 </button>
 
                 <h3>
-                  {monthNames[currentMonth.month]} {currentMonth.year}
+                  {todayLoading
+                    ? "Загрузка..."
+                    : currentMonth
+                      ? `${monthNames[currentMonth.month]} ${currentMonth.year}`
+                      : "КАЛЕНДАРЬ"}
                 </h3>
 
                 <button
                   className="month-arrow"
                   type="button"
                   onClick={() => changeMonth(1)}
+                  disabled={!currentMonth || todayLoading}
                   aria-label="Следующий месяц"
                 >
                   &#8250;
                 </button>
-
               </div>
-
 
               {/* ДНИ НЕДЕЛИ */}
               <div className="weekdays">
@@ -348,56 +417,62 @@ function App() {
                 ))}
               </div>
 
-
               {/* ДНИ КАЛЕНДАРЯ */}
               <div className="calendar-grid days">
-
-                {calendarWeeks.map((week, weekIndex) => (
-                  <div className="calendar-week" key={weekIndex}>
-
-                    {week.map((date, dayIndex) => {
-
-                      if (!date) {
-                        return (
-                          <span
-                            className="day empty-day"
-                            key={`empty-${weekIndex}-${dayIndex}`}
-                          />
-                        );
-                      }
-
-                      const selected =
-                        getDateKey(date) === getDateKey(selectedDate);
-
-                      const past = isPastDate(date, today);
-
-                      return (
-                        <button
-                          type="button"
-                          key={getDateKey(date)}
-                          className={[
-                            "day",
-                            selected ? "selected" : "",
-                            past ? "unavailable" : "",
-                          ].join(" ")}
-                          disabled={past}
-                          onClick={() => handleDateClick(date)}
-                          aria-pressed={selected}
-                        >
-                          {date.getDate()}
-                        </button>
-                      );
-                    })}
-
+                {todayLoading && (
+                  <div className="loading-message">
+                    Загрузка календаря...
                   </div>
-                ))}
+                )}
 
+                {todayError && (
+                  <div className="error-message" role="alert">
+                    Не удалось загрузить дату: {todayError}
+                  </div>
+                )}
+
+                {!todayLoading &&
+                  !todayError &&
+                  calendarWeeks.map((week, weekIndex) => (
+                    <div className="calendar-week" key={weekIndex}>
+                      {week.map((date, dayIndex) => {
+                        if (!date) {
+                          return (
+                            <span
+                              className="day empty-day"
+                              key={`empty-${weekIndex}-${dayIndex}`}
+                            />
+                          );
+                        }
+
+                        const selected =
+                          getDateKey(date) === getDateKey(selectedDate);
+
+                        const past = isPastDate(date, today);
+
+                        return (
+                          <button
+                            type="button"
+                            key={getDateKey(date)}
+                            className={[
+                              "day",
+                              selected ? "selected" : "",
+                              past ? "unavailable" : "",
+                            ].join(" ")}
+                            disabled={past}
+                            onClick={() => handleDateClick(date)}
+                            aria-pressed={selected}
+                          >
+                            {date.getDate()}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
               </div>
-
 
               {/* ОБОЗНАЧЕНИЯ */}
               <div className="calendar-legend">
-
                 <div className="legend-item">
                   <span className="legend-circle available-circle"></span>
                   <span>Свободно</span>
@@ -412,15 +487,11 @@ function App() {
                   <span className="legend-circle unavailable-circle"></span>
                   <span>Недоступно</span>
                 </div>
-
               </div>
-
             </section>
-
 
             {/* ВЫБОР ВРЕМЕНИ */}
             <section className="time-card">
-
               <div className="section-heading">
                 <div>
                   <span className="section-number">02</span>
@@ -428,45 +499,75 @@ function App() {
                 </div>
               </div>
 
-
               <div className="selected-date-heading">
-
                 <span className="selected-date-label">
                   ВЫБРАННАЯ ДАТА
                 </span>
 
                 <h3>{formatDateTitle(selectedDate)}</h3>
-
               </div>
-
 
               {/* ВРЕМЕННЫЕ СЛОТЫ */}
               <div className="time-grid">
+                {todayLoading && (
+                  <div className="loading-message">
+                    Загрузка даты...
+                  </div>
+                )}
 
-                {currentSlots.map((slot) => {
+                {!todayLoading && todayError && (
+                  <div className="error-message" role="alert">
+                    Сначала необходимо загрузить сегодняшнюю дату.
+                  </div>
+                )}
 
-                  const selected = selectedTime === slot.time;
+                {!todayLoading && !todayError && slotsLoading && (
+                  <div className="loading-message">
+                    Загрузка свободного времени...
+                  </div>
+                )}
 
-                  return (
-                    <button
-                      type="button"
-                      key={slot.time}
-                      className={[
-                        "time-slot",
-                        selected ? "selected" : "",
-                        !slot.available ? "unavailable" : "",
-                      ].join(" ")}
-                      disabled={!slot.available}
-                      onClick={() => handleTimeClick(slot)}
-                      aria-pressed={selected}
-                    >
-                      {slot.time}
-                    </button>
-                  );
-                })}
+                {!todayLoading && !todayError && slotsError && (
+                  <div className="error-message" role="alert">
+                    Не удалось загрузить время: {slotsError}
+                  </div>
+                )}
 
+                {!todayLoading &&
+                  !todayError &&
+                  !slotsLoading &&
+                  !slotsError &&
+                  slots.length === 0 && (
+                    <div className="loading-message">
+                      На выбранную дату нет доступного времени.
+                    </div>
+                  )}
+
+                {!todayLoading &&
+                  !todayError &&
+                  !slotsLoading &&
+                  !slotsError &&
+                  slots.map((slot) => {
+                    const selected = selectedTime === slot.time;
+
+                    return (
+                      <button
+                        type="button"
+                        key={slot.time}
+                        className={[
+                          "time-slot",
+                          selected ? "selected" : "",
+                          !slot.available ? "unavailable" : "",
+                        ].join(" ")}
+                        disabled={!slot.available}
+                        onClick={() => handleTimeClick(slot)}
+                        aria-pressed={selected}
+                      >
+                        {slot.time}
+                      </button>
+                    );
+                  })}
               </div>
-
 
               <div className="time-note">
                 <span className="note-icon">i</span>
@@ -474,17 +575,12 @@ function App() {
                   Выберите удобное для вас время записи
                 </span>
               </div>
-
             </section>
-
           </div>
-
 
           {/* НИЖНЯЯ ПАНЕЛЬ */}
           <section className="booking-summary">
-
             <div className="summary-info">
-
               <div className="summary-item">
                 <span className="summary-label">
                   ДАТА ЗАПИСИ
@@ -506,30 +602,31 @@ function App() {
                   {selectedTime || "Не выбрано"}
                 </span>
               </div>
-
             </div>
-
 
             <button
               className="next-button"
               type="button"
-              disabled={!selectedDate || !selectedTime}
+              disabled={
+                !selectedDate ||
+                !selectedTime ||
+                slotsLoading ||
+                Boolean(slotsError) ||
+                todayLoading ||
+                Boolean(todayError)
+              }
               onClick={handleNextStep}
             >
               Далее
               <span className="button-arrow">&#8594;</span>
             </button>
-
           </section>
-
 
           <div className="booking-back">
             <a href="#">&#8592; Вернуться к выбору мастера</a>
           </div>
-
         </section>
       </main>
-
 
       {/* ПОДВАЛ */}
       <footer className="footer">
@@ -538,7 +635,6 @@ function App() {
           <span>МУЖСКОЙ СТИЛЬ. БЕЗ КОМПРОМИССОВ.</span>
         </div>
       </footer>
-
     </>
   );
 }
